@@ -1,9 +1,10 @@
 // Electron Forge の設定（package.json の config.forge が指す）。Forge 8.1.2 の Vite のテンプレートの形で、インストーラを作らない（makers は空）。
 // 画面は vite.config.ts（npm run dev・build と同じ設定）でビルドし、main process と preload は、このフォルダの設定でビルドする
+
+import { FuseV1Options, FuseVersion } from "@electron/fuses";
 import { FusesPlugin } from "@electron-forge/plugin-fuses";
 import { VitePlugin } from "@electron-forge/plugin-vite";
 import type { ForgeConfig } from "@electron-forge/shared-types";
-import { FuseV1Options, FuseVersion } from "@electron/fuses";
 import { appName } from "../../src/config.ts";
 
 const config: ForgeConfig = {

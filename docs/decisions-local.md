@@ -1,6 +1,6 @@
-# template-fe の暫定決定
+# template-app の暫定決定
 
-template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）、core の暫定決定（core の `docs/explanation/decisions-local.md`、L 系）、template-spec の暫定決定（T 系）に書かれていない部分を埋めた暫定の決定。拒否・変更の提案は、該当する番号を挙げて、改善提案として core の Issue（ラベル `backlog`。core の決定 L417）に積む。
+template-app の構築で、管理リポジトリの決定事項（D 系）、core の暫定決定（core の `docs/explanation/decisions-local.md`、L 系）、template-spec の暫定決定（T 系）に書かれていない部分を埋めた暫定の決定。拒否・変更の提案は、該当する番号を挙げて、改善提案として core の Issue（ラベル `backlog`。core の決定 L417）に積む。
 
 この文書は、GitHub のテンプレートから作った製品リポジトリにもコピーされる。製品リポジトリでは消してよい。
 
@@ -8,30 +8,28 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 
 1. 技術
 2. 骨組みと書き方
-3. ローカルでの起動、E2E、API の型の生成
+3. ローカルでの起動と E2E
 4. CI
 5. ruleset
 6. ライセンスと製品リポジトリの作成
 7. core の配布物
 8. UI デザインの部品
 
-表の「関連」は関係する上位の決定、「見直し」は決定を見直す時期。理由は各表の下に番号ごとに書く。TF21 は欠番（使っていない番号）。
+表の「関連」は関係する上位の決定、「見直し」は決定を見直す時期。理由は各表の下に番号ごとに書く。TF41 までは写し元の template-fe の暫定決定と同じ番号で、アプリに当たらない決定（BE、API の型の生成、計装）の番号は使わない。TF42 からは、この雛形で足した決定。
 
 ## 1. 技術
 
 | # | 決定 | 関連 | 見直し |
 |---|---|---|---|
 | TF1 | 画面は React 19 + Vite 8 + TypeScript 5.9。単体試験は Vitest 4 + Testing Library + jsdom、lint と整形は Biome 2 | D13、D29 | 依存の定期更新時 |
-| TF2 | API の型は openapi-typescript で生成し、要求は openapi-fetch で送る | D29 | 段階 6 の縦断の後 |
 | TF3 | E2E は Playwright（Chromium だけ）と playwright-bdd | D29 | 段階 6 の縦断の後 |
 | TF4 | 依存は版を固定して入れ、`package-lock.json` をコミットする | D13 | 依存の定期更新時 |
-| TF40 | 計装のブラウザエージェント `@newrelic/browser-agent` は、雛形が実行時の依存に版を固定して持ち、製品は雛形への追従で受け取る。段階 9 の計装の依頼を受けた実装ループが書くのはコードだけ | L95、L333、L342 | 段階 9 の縦断の後 |
+| TF42 | デスクトップアプリは Electron 45.8.2 と Electron Forge 8.1.2（Vite のプラグインと FusesPlugin）で作る。`npm run package`（`electron-forge package`）で実行ファイルを作り、インストーラは作らない（`makers` は空）。`package.json` の `main` は `.vite/build/main.cjs`、preload は `preload.cjs`。`"type": "module"` は残す | TF1、TF4 | Forge の Vite のプラグインが experimental でなくなったとき、または Electron か Forge の版を上げるとき |
 
-- TF1: 版は作成時の各ツールの最新の安定版。TypeScript は、openapi-typescript 7.13.0 の peerDependencies（`typescript: ^5.x`）に合わせて 5 系にする。Vitest は D13 の 4 系（core と同じ 4.1.12）にする。jsdom は Testing Library で画面を描画する DOM の環境で、31 系は Node.js 24.15 以上を求めるため、`package.json` の `engines` を `>=24.15` にする
-- TF2: openapi-typescript は型だけを生成する。依存の導入は AI に許可しない（L95）ため、生成した `paths` を型引数に取って要求を送る部品を雛形に置く。openapi-fetch は openapi-typescript と同じプロジェクトの部品
+- TF1: 版は作成時の各ツールの最新の安定版。TypeScript は 5 系にする（写し元の作成時の依存の peerDependencies に合わせた）。Vitest は D13 の 4 系（core と同じ 4.1.12）にする。jsdom は Testing Library で画面を描画する DOM の環境で、31 系は Node.js 24.15 以上を求めるため、`package.json` の `engines` を `>=24.15` にする
 - TF3: ブラウザを 1 つにして、CI と手元のブラウザの導入をそろえる。playwright-bdd は `.feature` から Playwright の試験を生成し、Scenario のタグ（`@US-<n>-AC<m>`）を試験のタグにする
 - TF4: 雛形から作った製品リポジトリで、CI と手元が同じ版で動く
-- TF40: 実装ループは `package.json` と `package-lock.json` を編集できず、依存を導入しない（L95）。この 2 つは雛形に合わせるファイルで、core への追従で雛形の版に置き換わるため、製品で足した依存は追従で消える。依存を雛形に置けば、所有者の操作なしに、すべての製品が同じ版を持つ。初期化のコードが無い製品では、import されないためビルドの出力に入らない
+- TF42: 画面を React + Vite のまま、デスクトップアプリにできる。Forge の Vite のプラグインは、公式の文書で experimental（マイナーの版でも壊れうる）のため、`electron`、`@electron-forge/cli`・`plugin-vite`・`plugin-fuses`・`shared-types`、`@electron/fuses` の版を固定する。Forge 8.1.2 は main process を `main.cjs` に出し、`main` を `.vite/build/main.js`（公式の文書の頁の例）にすると `electron-forge package` が失敗する。`"type": "module"` のままでも `main.cjs` と `preload.cjs` を出し、`scripts/` のスクリプト（`import.meta.url` を使う）をそのまま動かせる。インストーラと正式な配布はしない（所有者が手元の PC でビルドして起動する）。Electron の本体は `npm install` では取らず、最初に `npm start` か `npm run package` を実行したときに取る
 
 ## 2. 骨組みと書き方
 
@@ -42,42 +40,28 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | TF7 | 相対パスの import に拡張子を付け（Biome の `useImportExtensions`）、型の除去で消せる構文だけを使う（TypeScript の `erasableSyntaxOnly`） | — | — |
 | TF25 | 画面仕様の表示データの識別名は、英語の lowerCamelCase で画面の中で一意にする | — | 段階 3 の縦断の後 |
 | TF26 | 試験の出力は試験名ごと（Vitest の verbose）にし、`npm run e2e` は開始の日時を出す | — | — |
+| TF43 | Electron の設定（`scripts/electron/forge.config.ts`。`package.json` の `config.forge` が指す）、main process（`main.ts`）、preload（`preload.ts`）、main process と preload の Vite の設定（`vite.main.config.mts`、`vite.preload.config.mts`）は `scripts/electron/` に置く。画面の Vite の設定は `vite.config.ts` 1 つを Forge と共有し、Forge から読まれたときはモードを `storage` にする | TF42 | Forge の設定の置き場の決まりが変わったとき |
 
 - TF5: 依存を増やさない。画面遷移（3-3 の「遷移」）は状態の切り替えで再現でき、E2E は利用者と同じく最初の画面から操作する
 - TF6: L77 の「動くモックはこのファイルを読み込み、評価者が状態を選べる」の最小の形。JSON を import すると表示データの識別名が型になり、画面とモックデータの食い違いを型検査で見つけられる。件数の変わる操作は決まった状態の切り替えで表せないため、状態は表示の初期値にし、操作の結果は画面の中で作る（L110）。状態を選んだときに値を初期値へ戻す処理は部品に置き、画面ごとに書かない。写しにするのは、画面が値を書き換えてもモックデータと初期値が変わらないようにするため
 - TF7: `scripts/` は Node.js が型の除去で直接実行し、拡張子の無い import を解決しない。`src/` も同じ書き方にそろえる
-- TF25: 3-3 は識別名を「構成規約の命名」で付ける（core の ccsdd-ui-mock skill）。モックデータの JSON のキー、コードの変数、be のデータモデルの属性とスキーマの項目（4-3、4-5）に同じ名前を通す
+- TF25: 3-3 は識別名を「構成規約の命名」で付ける（core の ccsdd-ui-mock skill）。モックデータの JSON のキーと、コードの変数と、画面の中の保存のキー（TF44）に同じ名前を通す
 - TF26: 試験名ごとの合否と開始時刻（`Start at`）、E2E の開始の日時（`E2E の開始:`）を、試験結果と E2E 結果の「実行日時」と「結果」に転記できるようにする
+- TF43: `scripts/` は雛形に合わせるファイルで、配る settings の Edit の deny（`scripts/**`）に覆われ、製品の実装ループが変えられない。`src/` の外に置くと、画面のエントリ `src/main.tsx`（骨組み）と名前が並ばず、トークン以外の値の検査（TF32）の対象にもならない。Forge は `config.forge` が指す `.ts` の設定を読める。画面の設定を 1 つにすると、ブラウザ、E2E、Electron で同じ画面のビルドになる。モードを変えるのは、Forge が開発時の起動で `development` を渡し、そのままでは画面がモックデータで動くため（TF44）。Forge は Vite の設定の関数に渡す値に `forgeConfig` を足すので、その有無で見分ける
 
-## 3. ローカルでの起動、E2E、API の型の生成
+## 3. ローカルでの起動と E2E
 
 | # | 決定 | 関連 | 見直し |
 |---|---|---|---|
-| TF8 | FE は http://localhost:5173 で起動し、BE の URL を設定値 `VITE_API_BASE_URL`（既定 `http://localhost:3000`）で受け取る | L97 | 段階 8 で本番の構成との差が問題になったとき |
-| TF9 | E2E は、取り出した be で `npm ci` → `npm start`（`PORT=3000`、`CORS_ORIGIN=http://localhost:5173`）、FE で `npm run dev:api` を起動し、1 ワーカーで実行する。BE はシナリオごとに起動し直す（TF34） | L97 | 段階 6 の縦断の後 |
-| TF10 | `npm run e2e` は、段階 6 の入力記録とステップの定義がそろうまでは実行せずに合格にする。そろった後に、取り出し先に `.feature` か be が無ければ不合格にする | L91 | 段階 6 の縦断の後 |
-| TF11 | `npm run generate:api` は、段階 6 の入力記録が無ければ生成しない。生成物 `src/api/schema.d.ts` はコミットし、Biome の対象から外す | L91 | 段階 6 の縦断の後 |
-| TF22 | `npm run e2e` と `npm run generate:api` は、`gate-check --stage 6 --export-inputs .ccsdd/inputs` で入力記録の固定先を取り出し、取り出し先を入力記録の行のリポジトリとパスから決める。E2E は、MVP スライスで「含む」のストーリーの `.feature` だけを実行する | L75、L91 | 段階 6 の縦断の後 |
-| TF23 | API の型の生成物の先頭に、段階 6 の入力記録の 4-5 の行から `生成元: <リポジトリ> <コミット> <パス>` を書く | L91 | 段階 6 の縦断の後 |
-| TF24 | API クライアントは要求のたびに `globalThis.fetch` を呼び、試験は `vi.stubGlobal` で `fetch` を置き換え、Vitest の `unstubGlobals` で試験ごとに戻す | — | 段階 6 の縦断の後 |
-| TF33 | データの出所（モックデータか API か）は起動で決める。`npm run dev` と単体試験はモックデータ、`npm run dev:api`（Vite のモード `api`）、ビルド、E2E は API。環境変数 `VITE_DATA_SOURCE`（`mock`・`api`）があればそれに従う。画面は、表示を描く部分と、モックデータの部分と API の部分に分け、`isMock()`（`src/mock/data-source.ts`）でどちらかを返す | L160 | 段階 6 の縦断の後 |
-| TF34 | E2E は、シナリオの前に BE を `DATABASE_PATH=:memory:` で起動し直してデータを空にする（`scripts/e2e-hooks.ts` の playwright-bdd の `Before`）。前提のデータは、Given のステップが BE の API で登録し、値は `mockState(<画面>, <状態>)`（`scripts/e2e-data.ts`）でモックデータから読む | L161 | 段階 6 の縦断の後 |
 | TF35 | E2E のステップの定義は `e2e/steps/US-<n>.ts`、ストーリーをまたいで共有するステップの定義と関数は `e2e/steps/shared/<名前>.ts` に置く | L161 | 段階 6 の縦断の後 |
-| TF36 | API は `request`（`src/mock/request.ts`）で呼び、応答が無いとき（`fetch` の例外）とエラー応答（ステータスによらない）を失敗の結果にする。core の既定の表示の文は `failureMessage(<操作>)`（「<操作>できませんでした」）で作り、`role="alert"` と `part("違反時の表示")` の要素に出す | L158 | 段階 6 の縦断の後 |
 | TF41 | E2E の同じシナリオのステップの間で引き継ぐ値は、Playwright のフィクスチャ `world` に置く。`e2e/steps/shared/world.ts` が playwright-bdd の `test` を `extend` して `world` を足し、`createBdd(test)` の `Given`・`When`・`Then` を export する。ステップの定義のファイルはこれを import し、`createBdd()` を呼ばない | L161 | 段階 6 の縦断の後 |
+| TF44 | データの出所は、モックデータ（`mock`）と画面の中の保存（`storage`。Web Storage の `localStorage`）の 2 つで、起動で決める。`npm run dev` と単体試験はモックデータ、`npm run dev:storage`（Vite のモード `storage`）、ビルド、E2E、Electron（開発時の起動と実行ファイル）は画面の中の保存。環境変数 `VITE_DATA_SOURCE`（`mock`・`storage`）があればそれに従う。保存のキーは表示データの識別名、値は `JSON.stringify` した文字列で、形はモックデータのその識別名の値と同じ。読み書きの共通の部品は雛形に置かない。単体試験は試験ごとに `localStorage` を空にする | L160 | 段階 6 の縦断の後 |
+| TF45 | E2E は BE を起動せず、画面を `npm run dev:storage`（http://localhost:5173、`strictPort`）で開いて、1 ワーカーでブラウザで行う。段階 3 の入力記録とステップの定義がそろうまでは実行せずに合格にし、そろった後は `gate-check --stage 3 --export-inputs .ccsdd/inputs` で入力記録の固定先を取り出して、MVP スライスで「含む」のストーリーの `.feature` だけを実行する（取り出せないか `.feature` が無ければ不合格）。前提のデータは、Given のステップが `seedStorage(context, <値>)`（`scripts/e2e-data.ts`）で Playwright の storageState として画面の中の保存に入れ、値は `mockState(<画面>, <状態>)` でモックデータから読む | L75、L91、L161 | 段階 6 の縦断の後 |
 
-- TF8: 5173 は Vite の開発サーバの既定のポート。BE の値は template-be の構成規約と同じ（L97）
-- TF9: BE の起動の完了は `GET /health` の応答で待つ。BE のデータを試験の間で共有するため、並列にしない。ポートが使われていれば起動を失敗にし、別の版の BE や FE で試験しない
-- TF10: core の `docs/reference/process/gates.md` の「PR ごとの検査」の「E2E: 段階 6 の入力記録と E2E の試験コードがあるとき」。6-3 の実装の PR では、ステップの定義がまだ無い。そろった後に入力が欠けると、試験が 0 件で合格になるため不合格にする
-- TF11: 6-3 は、生成物の有無で生成するかを決める。生成物はコードから import し、型検査とビルドに要る。整形は openapi-typescript の出力のままにする
-- TF22: 取り出し先に別の版の残りがあっても、入力記録の版だけを読む。取り出した `.feature` には MVP の外のストーリーも入り、そのステップの定義が無いと bddgen が不合格にする。段階 6 で扱うのは MVP の範囲（L75）
-- TF23: 取り出し先にはコミットが残らない（gate-check の `--export-inputs`）。6-3 は、生成物の元のコミットが入力記録の 4-5 のコミットと違うときだけ作り直す（core の ccsdd-implement skill）
-- TF24: openapi-fetch は `createClient` のときの `fetch` を使い続けるため、試験で置き換えるには要求のたびに読む。置き換えた応答で、応答とエラー応答の表示を確かめられる
-- TF33: 評価結果（3-8）に写すモックの起動（`npm run dev`）を、接続の後もモックデータで動かす（L160）。core の settings が AI に許す `npm run` は lint・format・typecheck・test・build・e2e・generate:api・gate-check で、`dev:api` は人が使う起動。AI は API に接続した画面を `npm run e2e`（Playwright が `npm run dev:api` を起動する）と単体試験（`vi.stubEnv("VITE_DATA_SOURCE", "api")`）で確かめる。起動ごとに出所を固定するので、画面に切り替えの操作を置かず、モックの部品（状態の選択）が製品の画面に出ない。分けた部分を別の関数にするのは、フックを条件で呼ばないため
-- TF34: be の契約（openapi.yaml）にデータを消す操作があるとは限らないため、データを空にする方法を be の操作に頼らない。template-be はデータベースのパスを `DATABASE_PATH` で受け、`:memory:` ならプロセスの終了でデータが消える。前提のデータを BE の API で登録すると、契約の外の書き込みをしない。値をモックデータから読むと、評価者が確かめた値と E2E の値が揃う（L161）
 - TF35: `e2e/steps/**/*.ts` を playwright-bdd が読むため、`shared/` のファイルもステップの定義として読まれる。同じ文のステップを 2 か所で定義すると playwright-bdd が失敗にするため、2 つ以上のストーリーで使う文は `shared/` に 1 回だけ書く
-- TF36: openapi-fetch は、エラー応答を `error` で返し、応答が無いときは例外を投げる。2 つを同じ失敗の結果にそろえると、画面は「通信のエラー」の表示を 1 つの分岐で出せる。エラー応答の本文（`error`）は、画面仕様がエラー規約の値を使う表示のために結果に残す
-- TF41: Playwright のフィクスチャはシナリオ（試験）ごとに作り直され、前のシナリオの値が残らない。採らなかった案: モジュールの変数に置く（同じワーカーで続けて動くシナリオの間で値が残る。E2E は 1 ワーカー、TF9）、ストーリーごとにフィクスチャを定義する（ストーリーをまたいで共有するステップ（TF35）と同じシナリオで使うと、互いに `extend` していない `test` が 2 つになり、playwright-bdd が試験の生成を失敗にする）。`world.ts` は雛形に置かない。値の型が製品ごとに違うため、6-4 が構成規約のとおりに作る
+- TF41: Playwright のフィクスチャはシナリオ（試験）ごとに作り直され、前のシナリオの値が残らない。採らなかった案: モジュールの変数に置く（同じワーカーで続けて動くシナリオの間で値が残る。E2E は 1 ワーカー、TF45）、ストーリーごとにフィクスチャを定義する（ストーリーをまたいで共有するステップ（TF35）と同じシナリオで使うと、互いに `extend` していない `test` が 2 つになり、playwright-bdd が試験の生成を失敗にする）。`world.ts` は雛形に置かない。値の型が製品ごとに違うため、6-4 が構成規約のとおりに作る
+- TF44: ブラウザでのモックの評価、E2E、Electron で、同じ画面のコードが動く。保存できる量に上限があり、索引を使う検索ができないため、大きいデータを持つアプリはこの雛形では作れない。評価結果（3-8）に写すモックの起動（`npm run dev`）を、置き換えの後もモックデータで動かす（L160）。起動ごとに出所を固定するので、画面に切り替えの操作を置かず、モックの部品（状態の選択）が製品の画面に出ない。値の形をモックデータと同じにすると、E2E の前提のデータをモックデータの値のまま入れられる。読み書きは画面ごとに数行で書け、データの形は製品ごとに違うため、共通の部品を雛形に置かない。jsdom の `localStorage` は同じ試験のファイルの中で残るため、`src/test/setup.ts` で空にする（`src/test/` は配る settings の deny に覆われ、製品の実装ループが変えられない）
+- TF45: アプリの製品は BE を持たない。アプリの段階 6 は入力を固定しないため、段階 6 の入力記録を読まない。Playwright はシナリオごとに新しいブラウザのコンテキストを作るため、画面の中の保存は空で始まり、データを空にする仕掛けが要らない。storageState で入れた値は、再読み込みの後も、操作で書いた値が残る。`addInitScript` は再読み込みのたびに前提のデータで上書きするため使わない。Playwright の `context.setStorageState` は前の値を消して入れ直すため、`seedStorage` が前の Given の値と合わせて入れ直す。画面の中の保存は origin ごとに分かれるため、ポートを固定し、`seedStorage` は `APP_URL`（`playwright.config.ts` の `baseURL` と同じ）の origin に入れる。値をモックデータから読むと、評価者が確かめた値と E2E の値が揃う（L161）。取り出した `.feature` には MVP の外のストーリーも入り、そのステップの定義が無いと bddgen が不合格にする（L75）
 
 ## 4. CI
 
@@ -88,9 +72,9 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | TF19 | `core-lock` は `sync-core.sh --check --type fe`、`gate-check` は template-spec と同じ段階の決め方（T6）、`stage-issues` は判定の PR でラベル `stage-<n>` の開いている Issue を数える。checkout は認証情報を残さず、入力記録の固定先は認証情報なしで取得する | T6、T12、L89 | 製品リポジトリを非公開にするとき |
 | TF20 | 実装の PR の本文の検査は、本文の編集でも動く workflow `pr-body` で行う。段階は Issue のラベル `stage-<n>` から決め、Issue は GITHUB_TOKEN（`issues: read`）の `gh issue view` で読む | L85 | — |
 
-- TF12: job 名は ruleset の必須チェックの名前になる（TF14）。`e2e` は、TF10 の条件に当たらなければブラウザを入れずに合格で終わる。actions は template-spec と同じ版
+- TF12: job 名は ruleset の必須チェックの名前になる（TF14）。`e2e` は、TF45 の条件に当たらなければブラウザを入れずに合格で終わる。Electron の実行ファイルのビルドは CI で行わない。actions は template-spec と同じ版
 - TF13: GitHub は、既定のブランチ以外へのマージでは closing keywords で Issue を閉じない。closing keywords は GitHub と同じ語（close、fix、resolve の活用形）にする。既定のブランチ（main）へのマージは GitHub に任せる
-- TF19: 組織のリポジトリは公開（D12）で、固定先は認証情報なしで取得できる。checkout の認証情報を `.git/config` に残すと、`npm ci` で動く依存のスクリプトと、E2E が取り出した be の `npm ci` から読めてしまう
+- TF19: 組織のリポジトリは公開（D12）で、固定先は認証情報なしで取得できる。checkout の認証情報を `.git/config` に残すと、`npm ci` で動く依存のスクリプトから読めてしまう
 - TF20: PR の本文は人と AI が PR の画面で直すことがあり、push をせずに検査し直す。base のブランチでは段階が決まらない（段階の判定の後に届いた Issue は main への PR。L84）。Issue のファイルは、gate-check が求める `gh issue view <番号> --json number,title,body` の出力
 
 ## 5. ruleset
@@ -107,14 +91,16 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | # | 決定 | 関連 | 見直し |
 |---|---|---|---|
 | TF15 | 雛形の LICENSE は MIT（`Copyright (c) 2026 k3-ccsdd-ecosystem`）。製品リポジトリは LICENSE を置かず、作成時（3-1）に消す | D26、T11 | — |
-| TF16 | 3-1 の仕上げは、リモートの main から作る作業ブランチ `init/<製品>-fe` で行い、PR でマージする | D12、T13 | — |
+| TF16 | 3-1 の仕上げは、リモートの main から作る作業ブランチ `init/<製品>-app` で行い、PR でマージする | D12、T13 | — |
 | TF27 | 製品リポジトリの作成時（3-1）に、`core.lock` の `commit` が core の main と違えば、core の main を配り直す | T14 | core が版のタグを付けたとき |
 | TF38 | README の「製品リポジトリの作り方」に、前提の確かめ方（`gh auth status`、確かめた版の Claude Code 2.1.195 と `claude --version`）と、作業ブランチのコミット・push・PR の作成・CI の確かめ方・マージのコマンドと期待する結果を書く | L199、L201、T15 | 起動の動きに依る core の変更のとき |
+| TF46 | 製品の名前は、骨組みの `src/config.ts` の `appName` に書く（製品リポジトリの作成時に人が `<製品>-app` に書き換える）。Electron の設定が実行ファイルの名前（`packagerConfig.name`）に、main process が画面の中の保存の置き場（`userData` を `<appData>/<appName>` にする）に使う | TF42 | 製品の名前を変えたい製品が出たとき |
 
 - TF15: テンプレートから作ると LICENSE もコピーされる。製品リポジトリは全権利保留とする（D26）
 - TF16: main は PR 必須（TF14）。`stage-<n>` と `issue-<n>` は段階の作業ブランチと実装ブランチの名前のため使わない
 - TF27: template-spec の T14 と同じ。配り直した版で CI が合格することは 3-1 の PR で確かめる
 - TF38: template-spec の T15 と同じ。E2E のブラウザ（Chromium）は前提に置かず、手順の 7 で依存と一緒に入れる
+- TF46: 名前を変えないと、どの製品の実行ファイルも同じ名前になり、Electron の保存の置き場（既定は `package.json` の名前）が製品の間で同じになる。`package.json` は雛形に合わせるファイルで、core への追従で雛形の版に置き換わり、配る settings の deny で製品の実装ループも変えられない。骨組みのファイルは追従で写さないため、製品の値が残る。名前を変えると、実行ファイルの名前と保存の置き場が変わり、前の名前の保存は読まれない
 
 ## 7. core の配布物
 
@@ -124,7 +110,7 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | TF18 | `.gitignore` のビルド出力は `/dist/`（ルートだけ）にし、Biome の対象から `.ccsdd` と `.claude` を外す | L22、L90 | — |
 
 - TF17: template-spec の T1 と同じ。種類は `core.lock` の `type` に残り、2 回目からは省ける
-- TF18: `dist/` は配布物の `.ccsdd/gate-checker/dist/` も git から外し、`sync-core --check` が index に無い配布物として不合格にする。配布物は手で変えないため、整形と lint の対象にしない
+- TF18: `dist/` は配布物の `.ccsdd/gate-checker/dist/` も git から外し、`sync-core --check` が index に無い配布物として不合格にする。配布物は手で変えないため、整形と lint の対象にしない。Electron の出力（`/.vite/`、`/out/`）も、ルートだけを外す
 
 ## 8. UI デザインの部品
 
@@ -134,7 +120,7 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | TF29 | 部品の型ごとのスタイルは CSS のクラス（`part(<部品の型>)`）で当て、値は CSS のカスタムプロパティ `--design-<名前>`（`designVar(<名前>)`）で参照する。フォーカスは `:focus-visible` でフォーカスの枠の色の 2px の枠を部品の外側に出し、無効は補足の文字の色と破線の境界、入力の違反時は `aria-invalid` で注意の色の太い境界にする | L136、L137 | 段階 3 のデザインの選択の後 |
 | TF30 | 見本は `src/mock/design/samples.html`（開発サーバの http://localhost:5173/src/mock/design/samples.html）。「見本の案」で採用したものと案 1〜n（デザイン方針の「案」の表にあるもの）を、「見本の配色」で明るい配色と暗い配色（ダークモードが要で、暗い配色のファイルがある案だけ）を切り替え、選んだ案と配色を URL に残す。製品の画面には採用したもの（無ければ雛形の既定）を当て、暗い配色は利用者の環境の配色（`prefers-color-scheme`）で選ぶ | L138、L140、L141 | 段階 3 のデザインの選択の後 |
 | TF31 | 状態の初期の表示に戻す操作は、`MockStatePicker` の「初期の表示に戻す」（選んでいる状態を選び直す）。評価のための部品（状態の選択、初期の表示に戻す操作、見本の案と配色の切り替え）は、製品のトークンを使わないインラインの決まった見た目（`src/mock/fixed-style.ts`）にする | L141 | 段階 3 のモック評価の後 |
-| TF37 | 動くモックの配色の切り替えは、`MockStatePicker` の中の「モックの配色」（明るい配色、暗い配色）。製品の画面が暗い配色を持つとき（TF30 の暗い配色。採用したトークンが無ければ、デザイン指示書が無いかダークモードが要のときの雛形の既定）だけ出し、選んだ配色を `:root` の `data-design-scheme` と URL の `scheme` に置く。API に接続する起動では URL の `scheme` を読まず、利用者の環境の配色に従う | L170 | 段階 3 のモック評価の後 |
+| TF37 | 動くモックの配色の切り替えは、`MockStatePicker` の中の「モックの配色」（明るい配色、暗い配色）。製品の画面が暗い配色を持つとき（TF30 の暗い配色。採用したトークンが無ければ、デザイン指示書が無いかダークモードが要のときの雛形の既定）だけ出し、選んだ配色を `:root` の `data-design-scheme` と URL の `scheme` に置く。画面の中の保存で動く起動では URL の `scheme` を読まず、利用者の環境の配色に従う | L170 | 段階 3 のモック評価の後 |
 | TF32 | 製品の画面のコードのトークン以外の色・寸法・書体の値の検査は `scripts/check-design-values.ts` で行い、`npm run lint` に含める。対象は `src/` の雛形の部品・試験・型の宣言の外で、`0`、`100%`、単位の無い数、`fr`、時間、角度、`var(…)`、キーワードは書いてよい | L140、L143 | 誤検出か見逃しが製品で問題になったとき |
 | TF39 | 画面仕様の「状態ごとの見え方」は、部品の状態（`checked` など）か、条件のときだけ要素の `style` に渡す指定（線の種類はキーワード、色・寸法・書体は `designVar`）で作り、画面の CSS ファイルを作らない。試験は、その条件で画面を表示し、部品の状態か要素の `style` の値を確かめる（試験名は `状態ごとの見え方: <要素>（<条件>）`）。値の検査（TF32）は `text-decoration` を色を取るプロパティに含める | L242 | 動く画面の見た目を機械で検査できるようになったとき |
 

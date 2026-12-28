@@ -139,7 +139,8 @@ describe("E2E の入力", () => {
     rmSync(join(root, ".ccsdd/inputs/03/todo-spec/docs/02-ux/stories/US-1.feature"));
     expect(e2eInputs(root)).toEqual({
       ok: false,
-      message: "MVP のストーリーの .feature が無い: .ccsdd/inputs/03/todo-spec/docs/02-ux/stories/US-1.feature",
+      message:
+        "MVP のストーリーの .feature が無い: .ccsdd/inputs/03/todo-spec/docs/02-ux/stories/US-1.feature",
     });
   });
 });

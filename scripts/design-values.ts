@@ -18,12 +18,7 @@ const TARGET_DIR = "src";
 const TARGET_EXT = /\.(ts|tsx|js|jsx|css)$/;
 
 /** 検査しないパス（雛形の部品、単体試験の準備、型の宣言、試験） */
-const EXCLUDED = [
-  /^src\/mock\//,
-  /^src\/test\//,
-  /\.d\.ts$/,
-  /\.test\.(ts|tsx|js|jsx)$/,
-];
+const EXCLUDED = [/^src\/mock\//, /^src\/test\//, /\.d\.ts$/, /\.test\.(ts|tsx|js|jsx)$/];
 
 /** 検査の対象（src/ の下の .ts・.tsx・.js・.jsx・.css。EXCLUDED を除く） */
 export function listTargets(root: string): string[] {
