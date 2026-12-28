@@ -31,7 +31,7 @@
 | `e2e/steps/US-<n>.ts` | E2E のステップの定義（ストーリー 1 つに 1 ファイル） |
 | `e2e/steps/shared/<名前>.ts` | E2E の、ストーリーをまたいで共有するステップの定義と関数（前提のデータを入れる関数など）と、ステップの間で引き継ぐ値のフィクスチャ（`world.ts`） |
 
-- 成果物は `docs/`、判定記録は `gates/` に置かれる。コードは上の表の場所に置く
+- 成果物は `docs/`（段階 3 は `docs/03-ui/`、段階 6 は `docs/06-integration/`、段階 7 は `docs/07-nfr/`、段階 12 は `docs/12-release/`）、判定記録は `gates/` に置かれる。コードは上の表の場所に置く
 - `src/mock/design/` は、デザイントークン（`docs/03-ui/design.dtcg.json`、`docs/03-ui/design-options/option-<n>.dtcg.json` と、それぞれの `.dark.dtcg.json`）、デザイン指示書、デザイン方針を読む。ファイルが無いときと読めない名前は、雛形の既定の値で表示する
 
 ## 3. 書き方
@@ -270,6 +270,7 @@
 | `npm run package` | Electron のアプリの実行ファイルを作る（`out/<製品の名前>-<OS>-<CPU>/`。インストーラは作らない） |
 
 - コードを変えたら、lint、typecheck、test、build を合格させてからコミットする
+- 段階 12 のビルド（`npm run package`）と、作った実行ファイルの起動の確かめは、所有者が行う（`.ccsdd/docs/how-to/stages/stage-12.md` の「ビルドと起動の確かめ」）
 
 ## 6. ローカルでの起動
 

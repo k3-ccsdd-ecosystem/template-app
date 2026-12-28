@@ -1,6 +1,6 @@
 # template-app
 
-CCSDD エコシステム（Claude Code を前提にしたスペック駆動開発）の、アプリのリポジトリ（デスクトップアプリ）の雛形。デスクトップアプリの製品は、spec のリポジトリと、この雛形から作るアプリのリポジトリ（例: `todo-app`）の 2 つで作り、BE を持たない。アプリのリポジトリでは、段階 3（UI 設計・モック。モックの評価はブラウザで行う）と段階 6（FE 接続・結合。モックを画面の中の保存に置き換え、E2E は BE を起動せずにブラウザで行う）を `claude -p` で進め、Electron のアプリを手元の PC でビルドして起動する。[core](https://github.com/k3-ccsdd-ecosystem/core) の配布物（`.ccsdd/`、`.claude/`、`core.lock`）、構成規約（`CLAUDE.md`）、アプリの骨組み（React + Vite + TypeScript、Electron）、依存とビルド・試験・lint の設定、成果物ディレクトリ、CI、ruleset の定義を持つ。
+CCSDD エコシステム（Claude Code を前提にしたスペック駆動開発）の、アプリのリポジトリ（デスクトップアプリ）の雛形。デスクトップアプリの製品は、spec のリポジトリと、この雛形から作るアプリのリポジトリ（例: `todo-app`）の 2 つで作り、BE を持たない。アプリのリポジトリでは、段階 3（UI 設計・モック。モックの評価はブラウザで行う）、段階 6（FE 接続・結合。モックを画面の中の保存に置き換え、E2E は BE を起動せずにブラウザで行う）、段階 7（非機能要件）、段階 12（リリース）を `claude -p` で進める。段階 12 では、デプロイの代わりに、所有者が、Electron のアプリを手元の PC でビルドして起動を確かめる（インストーラは作らず、配布しない）。[core](https://github.com/k3-ccsdd-ecosystem/core) の配布物（`.ccsdd/`、`.claude/`、`core.lock`）、構成規約（`CLAUDE.md`）、アプリの骨組み（React + Vite + TypeScript、Electron）、依存とビルド・試験・lint の設定、成果物ディレクトリ、CI、ruleset の定義を持つ。
 
 この雛形は、template-fe の写しから、API の型の生成、BE を起動する E2E、New Relic の計装を外し、Electron と画面の中の保存（Web Storage の `localStorage`）を足して作った。
 
@@ -14,7 +14,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 4. core への追従
 5. ライセンス
 
-段階の進め方と判定は `.ccsdd/docs/` にある（段階ごとの手順は [`how-to/stages/`](./.ccsdd/docs/how-to/stages/)、段階に共通の操作は [`how-to/common.md`](./.ccsdd/docs/how-to/common.md)、段階ごとの小項目と書く範囲は [`reference/process/stages/`](./.ccsdd/docs/reference/process/stages/)、判定の流れと完了条件は [`reference/process/gates.md`](./.ccsdd/docs/reference/process/gates.md)、gate-checker の使い方は [`reference/tools/gate-checker.md`](./.ccsdd/docs/reference/tools/gate-checker.md)、ID は [`reference/process/ids.md`](./.ccsdd/docs/reference/process/ids.md)）。コードの置き場、書き方、コマンド、起動の形は [CLAUDE.md](./CLAUDE.md)（構成規約）。雛形で置いた暫定の決定は [docs/decisions-local.md](./docs/decisions-local.md)（TA 系）。
+段階の進め方と判定は `.ccsdd/docs/` にある（段階ごとの手順は [`how-to/stages/`](./.ccsdd/docs/how-to/stages/)、段階に共通の操作は [`how-to/common.md`](./.ccsdd/docs/how-to/common.md)、段階ごとの小項目と書く範囲は [`reference/process/stages/`](./.ccsdd/docs/reference/process/stages/)、判定の流れと完了条件は [`reference/process/gates.md`](./.ccsdd/docs/reference/process/gates.md)、gate-checker の使い方は [`reference/tools/gate-checker.md`](./.ccsdd/docs/reference/tools/gate-checker.md)、ID は [`reference/process/ids.md`](./.ccsdd/docs/reference/process/ids.md)）。アプリのリポジトリで違う所は、段階 3・6・7・12 の文書（`reference/process/stages/`）の「アプリのリポジトリでの読み替え」にある。コードの置き場、書き方、コマンド、起動の形は [CLAUDE.md](./CLAUDE.md)（構成規約）。雛形で置いた暫定の決定は [docs/decisions-local.md](./docs/decisions-local.md)（TA 系）。
 
 ## 1. 製品リポジトリの作り方
 
@@ -139,6 +139,8 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 | `e2e/steps/` | E2E のステップの定義（ストーリーをまたいで共有するものは `shared/`） | 小項目 6-4 が作る |
 | `docs/03-ui/`（`screens/`、`mock-data/`、`design-options/` を含む） | 段階 3 の成果物 | skill が作る |
 | `docs/06-integration/` | 段階 6 の成果物 | skill が作る |
+| `docs/07-nfr/` | 段階 7 の成果物 | skill が作る |
+| `docs/12-release/` | 段階 12 の成果物 | skill が作る |
 | `gates/` | 判定記録と機械チェックの結果 | skill と判定者 |
 | `.ccsdd/` | core の配布物、実行記録（`runs/`）、入力の取り出し先（`inputs/`） | 手で変えない |
 | `.claude/` | AI 設定 | 手で変えない |
