@@ -1,6 +1,9 @@
 # 依存とビルドの出力
 node_modules/
 /dist/
+# Electron Forge の出力（Vite のビルド、electron-forge package の実行ファイル）
+/.vite/
+/out/
 # E2E の生成物と結果（playwright-bdd、Playwright）
 .features-gen/
 test-results/

@@ -37,7 +37,7 @@ export function setScheme(scheme: Scheme): void {
   for (const listener of listeners) listener();
 }
 
-/** URL の scheme を読み直して、カラーモードを置き直す（ページを開いたときに 1 回）。API に接続する起動では読まない */
+/** URL の scheme を読み直して、カラーモードを置き直す（ページを開いたときに 1 回）。画面の中の保存で動く起動では読まない */
 export function restoreScheme(): void {
   if (typeof document === "undefined" || !canSwitchScheme() || !isMock()) return;
   const scheme = new URLSearchParams(location.search).get("scheme");

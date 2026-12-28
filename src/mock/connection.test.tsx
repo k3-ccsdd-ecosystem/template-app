@@ -1,100 +1,42 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import createClient from "openapi-fetch";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dataSource, isMock } from "./data-source.ts";
 import { restoreScheme } from "./design/scheme.ts";
 import { SCHEME_ATTRIBUTE } from "./design/vars.ts";
 import { SchemePicker } from "./MockStatePicker.tsx";
-import { failureMessage, request } from "./request.ts";
 
-type Paths = {
-  "/todos": {
-    get: {
-      responses: {
-        200: { content: { "application/json": { todoTitle: string }[] } };
-        500: { content: { "application/json": { message: string } } };
-      };
-    };
-  };
-};
-
-function client() {
-  return createClient<Paths>({
-    baseUrl: "http://localhost:3000",
-    fetch: (req) => globalThis.fetch(req),
-  });
-}
-
-describe("dataSource: モックと API の切り替え", () => {
+describe("dataSource: モックと画面の中の保存の切り替え", () => {
   it("単体試験（mode test）はモックデータ", () => {
     expect(dataSource()).toBe("mock");
     expect(isMock()).toBe(true);
   });
 
   it("VITE_DATA_SOURCE があれば、それに従う", () => {
-    vi.stubEnv("VITE_DATA_SOURCE", "api");
-    expect(dataSource()).toBe("api");
+    vi.stubEnv("VITE_DATA_SOURCE", "storage");
+    expect(dataSource()).toBe("storage");
     expect(isMock()).toBe(false);
     vi.stubEnv("VITE_DATA_SOURCE", "mock");
     expect(dataSource()).toBe("mock");
   });
 
-  it("無ければモードで決める（development はモック、api と production は API）", () => {
+  it("無ければモードで決める（development はモック、storage と production は画面の中の保存）", () => {
     vi.stubEnv("MODE", "development");
     expect(dataSource()).toBe("mock");
-    vi.stubEnv("MODE", "api");
-    expect(dataSource()).toBe("api");
+    vi.stubEnv("MODE", "storage");
+    expect(dataSource()).toBe("storage");
     vi.stubEnv("MODE", "production");
-    expect(dataSource()).toBe("api");
+    expect(dataSource()).toBe("storage");
   });
 });
 
-describe("request: 通信のエラー", () => {
-  it("成功した応答の値を返す", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json([{ todoTitle: "牛乳を買う" }], { status: 200 })),
-    );
-    expect(await request(() => client().GET("/todos"))).toEqual({
-      ok: true,
-      data: [{ todoTitle: "牛乳を買う" }],
-      status: 200,
-    });
+describe("単体試験の画面の中の保存", () => {
+  it("試験の中で書いた値は、次の試験に残らない（1/2: 書く）", () => {
+    localStorage.setItem("todos", "[]");
+    expect(localStorage.getItem("todos")).toBe("[]");
   });
 
-  it("エラー応答はステータスによらず失敗", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json({ message: "x" }, { status: 500 })),
-    );
-    expect(await request(() => client().GET("/todos"))).toEqual({
-      ok: false,
-      reason: "error-response",
-      status: 500,
-      error: { message: "x" },
-    });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json({ message: "x" }, { status: 404 })),
-    );
-    expect(await request(() => client().GET("/todos"))).toMatchObject({ ok: false, status: 404 });
-  });
-
-  it("応答が無い（fetch が失敗した）ときは失敗で、例外を投げない", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        throw new TypeError("Failed to fetch");
-      }),
-    );
-    expect(await request(() => client().GET("/todos"))).toEqual({
-      ok: false,
-      reason: "no-response",
-    });
-  });
-
-  it("通信のエラーの文は「<操作>できませんでした」", () => {
-    expect(failureMessage("追加")).toBe("追加できませんでした");
+  it("試験の中で書いた値は、次の試験に残らない（2/2: 空で始まる）", () => {
+    expect(localStorage.length).toBe(0);
   });
 });
 
@@ -128,8 +70,8 @@ describe("SchemePicker: 動くモックのカラーモード", () => {
     expect(document.documentElement.getAttribute(SCHEME_ATTRIBUTE)).toBe("dark");
   });
 
-  it("API に接続する起動では URL のカラーモードを読まない（利用者の環境のカラーモードに従う）", () => {
-    vi.stubEnv("VITE_DATA_SOURCE", "api");
+  it("画面の中の保存で動く起動では URL のカラーモードを読まない（利用者の環境のカラーモードに従う）", () => {
+    vi.stubEnv("VITE_DATA_SOURCE", "storage");
     history.replaceState(null, "", "/?scheme=dark");
     restoreScheme();
     expect(document.documentElement.getAttribute(SCHEME_ATTRIBUTE)).toBeNull();
