@@ -15,6 +15,7 @@ export default defineConfig((env) => ({
     reporters: ["verbose"],
     unstubGlobals: true,
     unstubEnvs: true,
+    restoreMocks: true,
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     setupFiles: ["src/test/setup.ts"],
   },
