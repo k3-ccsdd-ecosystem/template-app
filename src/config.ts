@@ -1,2 +1,5 @@
-/** BE の URL。設定値 VITE_API_BASE_URL で受け取り、無ければ手元で起動した BE */
-export const apiBaseUrl: string = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
+/**
+ * 製品の名前（英小文字・数字・ハイフン。例: todo-app）。Electron の実行ファイルの名前と、画面の中の保存の置き場（%APPDATA%\<名前>）になる。
+ * Electron の設定（scripts/electron/）も読むため、このファイルでは import.meta.env を読まない
+ */
+export const appName = "app";

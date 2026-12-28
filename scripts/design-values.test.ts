@@ -179,7 +179,7 @@ describe("listTargets と checkDesignValues", () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("雛形の部品、単体試験の準備、生成物、型の宣言、試験を対象にしない", () => {
+  it("雛形の部品、単体試験の準備、型の宣言、試験を対象にしない", () => {
     const bad = 'export const a = "#fff";\n';
     put("src/App.tsx", bad);
     put("src/screens/SCR-1.tsx", bad);
@@ -188,7 +188,6 @@ describe("listTargets と checkDesignValues", () => {
     put("src/mock/design/parts.css", ".a { color: red; }\n");
     put("src/mock/fixed-style.ts", bad);
     put("src/test/setup.ts", bad);
-    put("src/api/schema.d.ts", bad);
     put("src/env.d.ts", bad);
     put("src/data.json", '{ "color": "#fff" }');
     put("scripts/x.ts", bad);

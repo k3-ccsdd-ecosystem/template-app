@@ -17,11 +17,10 @@ export type DesignValueFinding = {
 const TARGET_DIR = "src";
 const TARGET_EXT = /\.(ts|tsx|js|jsx|css)$/;
 
-/** 検査しないパス（雛形の部品、単体試験の準備、生成物、型の宣言、試験） */
+/** 検査しないパス（雛形の部品、単体試験の準備、型の宣言、試験） */
 const EXCLUDED = [
   /^src\/mock\//,
   /^src\/test\//,
-  /^src\/api\/schema\.d\.ts$/,
   /\.d\.ts$/,
   /\.test\.(ts|tsx|js|jsx)$/,
 ];

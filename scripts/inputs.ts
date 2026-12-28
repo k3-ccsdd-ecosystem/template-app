@@ -2,9 +2,8 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** 段階 3 と段階 6 の入力記録 */
+/** 段階 3 の入力記録（アプリの段階 6 は入力を固定しないため、E2E は段階 3 の入力記録だけを読む） */
 export const STAGE3_INPUTS = "docs/03-ui/inputs.md";
-export const STAGE6_INPUTS = "docs/06-integration/inputs.md";
 /** E2E のステップの定義 */
 export const STEPS = "e2e/steps/**/*.ts";
 /** 入力の取り出し先 */
@@ -86,17 +85,17 @@ export function mvpStories(markdown: string): string[] {
     .flatMap((row) => (row.ストーリー ?? "").match(/US-\d+/g) ?? []);
 }
 
-/** E2E を始めない理由。段階 6 の入力記録とステップの定義がそろうまでは始めない */
+/** E2E を始めない理由。段階 3 の入力記録とステップの定義がそろうまでは始めない */
 export function e2eSkipReason(root: string): string | undefined {
   const steps = globSync(STEPS, { cwd: root });
-  if (!existsSync(join(root, STAGE6_INPUTS)) || steps.length === 0) {
-    return `${STAGE6_INPUTS} と e2e/steps/ のステップの定義がそろっていないため、E2E を実行しない`;
+  if (!existsSync(join(root, STAGE3_INPUTS)) || steps.length === 0) {
+    return `${STAGE3_INPUTS} と e2e/steps/ のステップの定義がそろっていないため、E2E を実行しない`;
   }
   return undefined;
 }
 
-/** 取り出した入力から、E2E の .feature（MVP のストーリー）と be の場所を決める */
-export function e2eInputs(root: string): Result<{ features: string[]; backendDir: string }> {
+/** 取り出した入力から、E2E の .feature（MVP のストーリー）を決める */
+export function e2eInputs(root: string): Result<{ features: string[] }> {
   const stories = readPin(root, STAGE3_INPUTS, "2-2");
   if (!stories.ok) {
     return stories;
@@ -104,10 +103,6 @@ export function e2eInputs(root: string): Result<{ features: string[]; backendDir
   const mvp = readPin(root, STAGE3_INPUTS, "2-4");
   if (!mvp.ok) {
     return mvp;
-  }
-  const backend = readPin(root, STAGE6_INPUTS, "5-4");
-  if (!backend.ok) {
-    return backend;
   }
   const mvpFile = exported("03", mvp.value);
   if (!existsSync(join(root, mvpFile))) {
@@ -123,22 +118,5 @@ export function e2eInputs(root: string): Result<{ features: string[]; backendDir
   if (missing.length > 0) {
     return { ok: false, message: `MVP のストーリーの .feature が無い: ${missing.join("、")}` };
   }
-  const backendDir = exported("06", backend.value);
-  if (!existsSync(join(root, backendDir, "package.json"))) {
-    return { ok: false, message: `${backendDir}/package.json が無い。be を取り出してから実行する` };
-  }
-  return { ok: true, value: { features, backendDir } };
-}
-
-/** API の型の生成元（段階 6 の入力記録の 4-5 openapi.yaml） */
-export function openapiInput(root: string): Result<{ file: string; pin: Pin }> {
-  const pin = readPin(root, STAGE6_INPUTS, "4-5");
-  if (!pin.ok) {
-    return pin;
-  }
-  const file = exported("06", pin.value);
-  if (!existsSync(join(root, file))) {
-    return { ok: false, message: `${file} が無い。入力記録の固定先を取り出してから実行する` };
-  }
-  return { ok: true, value: { file, pin: pin.value } };
+  return { ok: true, value: { features } };
 }

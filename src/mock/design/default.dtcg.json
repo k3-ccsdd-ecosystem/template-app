@@ -1,5 +1,5 @@
 {
-  "$description": "雛形（template-fe）の既定の値。製品の docs/03-ui/design.dtcg.json が無いとき、または読めない名前があるときに使う",
+  "$description": "雛形（template-app）の既定の値。製品の docs/03-ui/design.dtcg.json が無いとき、または読めない名前があるときに使う",
   "color": {
     "$type": "color",
     "background": {
