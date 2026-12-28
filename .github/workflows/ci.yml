@@ -23,7 +23,7 @@ jobs:
       - name: 配布物（.ccsdd/ と .claude/）が core.lock と一致する（sync-core --check）
         uses: k3-ccsdd-ecosystem/actions/core-lock@2c332db74d1c0705041d4838448c25c124946d05
         with:
-          type: fe
+          type: app
 
   gate-check:
     name: gate-check
