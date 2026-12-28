@@ -69,7 +69,7 @@ template-app の構築で、管理リポジトリの決定事項（D 系）、co
 |---|---|---|---|
 | TF12 | CI は workflow `ci` の job `core-lock`、`gate-check`、`stage-issues`、`code-check`、`e2e` と、workflow `pr-body` の job `pr-body`。actions は SHA で固定する | D12、T4 | — |
 | TF13 | 既定のブランチ以外へマージした PR の、本文の closing keywords の Issue を、workflow `close-issues` が閉じる | L84 | 条件付き auto-merge（D12、v0.2） |
-| TF19 | `core-lock` は `sync-core.sh --check --type fe`、`gate-check` は template-spec と同じ段階の決め方（T6）、`stage-issues` は判定の PR でラベル `stage-<n>` の開いている Issue を数える。checkout は認証情報を残さず、入力記録の固定先は認証情報なしで取得する | T6、T12、L89 | 製品リポジトリを非公開にするとき |
+| TF19 | `core-lock` は `sync-core.sh --check --type app`、`gate-check` は template-spec と同じ段階の決め方（T6）、`stage-issues` は判定の PR でラベル `stage-<n>` の開いている Issue を数える。checkout は認証情報を残さず、入力記録の固定先は認証情報なしで取得する | T6、T12、L89 | 製品リポジトリを非公開にするとき |
 | TF20 | 実装の PR の本文の検査は、本文の編集でも動く workflow `pr-body` で行う。段階は Issue のラベル `stage-<n>` から決め、Issue は GITHUB_TOKEN（`issues: read`）の `gh issue view` で読む | L85 | — |
 
 - TF12: job 名は ruleset の必須チェックの名前になる（TF14）。`e2e` は、TF45 の条件に当たらなければブラウザを入れずに合格で終わる。Electron の実行ファイルのビルドは CI で行わない。actions は template-spec と同じ版
@@ -106,7 +106,7 @@ template-app の構築で、管理リポジトリの決定事項（D 系）、co
 
 | # | 決定 | 関連 | 見直し |
 |---|---|---|---|
-| TF17 | 雛形の配布物は、core の main のコミットから `sync-core.sh --type fe` で配る | T1、L90 | core が版のタグを付けたとき |
+| TF17 | 雛形の配布物は、core の main のコミットから `sync-core.sh --type app` で配る | T1、L90 | core が版のタグを付けたとき |
 | TF18 | `.gitignore` のビルド出力は `/dist/`（ルートだけ）にし、Biome の対象から `.ccsdd` と `.claude` を外す | L22、L90 | — |
 
 - TF17: template-spec の T1 と同じ。種類は `core.lock` の `type` に残り、2 回目からは省ける

@@ -184,6 +184,9 @@
 
 - 表示が core の既定（出所が「core の既定」）なら、「<操作>できませんでした」（操作は画面仕様の行の語）の文を、`role="alert"` と `part("違反時の表示")` を当てた要素で、契機の要素の近く（表示データを読むときは表示データを置く領域）に出す。出所が受け入れ条件かストーリーなら、その表示を出す
 - 成功したら、その契機の失敗の表示を消す
+- 単体試験では、失敗を次の形で起こす
+  - 読むときの失敗: 描画の前に、`JSON.parse` できない値を入れる（例: `localStorage.setItem("todos", "{")`）
+  - 書くときの失敗: 前提の値を入れた後、操作の前に、`vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("保存できない"); })` を呼ぶ（試験ごとに元に戻る）
 
 ## 4. 試験
 
@@ -203,7 +206,7 @@
   - `style` の値は要素の `style` のプロパティで読む。トークンを当てた値は `designVar` の値と比べる（例: `expect(el.style.color).toBe(designVar("color.text-subtle"))`）
   - 描画の結果（線が見えること）と `getComputedStyle` は確かめない（jsdom は描画せず、CSS ファイルの規則を当てない）
 - 画面は Testing Library の `render` で描画し、`getByRole`・`getByLabelText` で探し、`@testing-library/user-event` で操作する
-- 試験の中の画面の中の保存は、単体試験の環境（jsdom）の `localStorage` をそのまま使い、置き換えない。試験ごとに空になる（`src/test/setup.ts`）
+- 試験の中の画面の中の保存は、単体試験の環境（jsdom）の `localStorage` をそのまま使い、置き換えない（書くときの失敗の試験だけ、「保存の失敗」の形で `setItem` を差し替える）。試験ごとに空になる（`src/test/setup.ts`）
 - E2E のステップの定義は、playwright-bdd の `Given`・`When`・`Then`（取り方は「E2E のステップの定義と前提のデータ」）に、`.feature` の文をそのまま書く。`npm run e2e` は、MVP スライスで「含む」のストーリーの `.feature` を取り出し先（`.ccsdd/inputs/03/`）から読む
 
 ### E2E のステップの定義と前提のデータ
