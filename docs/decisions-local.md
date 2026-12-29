@@ -25,11 +25,13 @@ template-app の構築で、管理リポジトリの決定事項（D 系）、co
 | TA3 | E2E は Playwright（Chromium だけ）と playwright-bdd | D29 | 段階 6 の縦断の後 |
 | TA4 | 依存は版を固定して入れ、`package-lock.json` をコミットする | D13 | 依存の定期更新時 |
 | TA42 | デスクトップアプリは Electron 45.8.2 と Electron Forge 8.1.2（Vite のプラグインと FusesPlugin）で作る。`npm run package`（`electron-forge package`）で実行ファイルを作り、インストーラは作らない（`makers` は空）。`package.json` の `main` は `.vite/build/main.cjs`、preload は `preload.cjs`。`"type": "module"` は残す | TA1、TA4 | Forge の Vite のプラグインが experimental でなくなったとき、または Electron か Forge の版を上げるとき |
+| TA47 | 開発時の依存 `node-gyp` を、`package.json` の `overrides` で 13.2.0 にする（`tar` が 8 系になる） | TA4、TA42 | `@electron/rebuild` か Electron Forge が、脆弱性の公表の無い `tar` を使う `node-gyp` を求める版を出したとき（`overrides` を外す） |
 
 - TA1: 版は作成時の各ツールの最新の安定版。TypeScript は 5 系にする（写し元の作成時の依存の peerDependencies に合わせた）。Vitest は D13 の 4 系（core と同じ 4.1.12）にする。jsdom は Testing Library で画面を描画する DOM の環境で、31 系は Node.js 24.15 以上を求めるため、`package.json` の `engines` を `>=24.15` にする
 - TA3: ブラウザを 1 つにして、CI と手元のブラウザの導入をそろえる。playwright-bdd は `.feature` から Playwright の試験を生成し、Scenario のタグ（`@US-<n>-AC<m>`）を試験のタグにする
 - TA4: 雛形から作った製品リポジトリで、CI と手元が同じ版で動く
 - TA42: 画面を React + Vite のまま、デスクトップアプリにできる。Forge の Vite のプラグインは、公式の文書で experimental（マイナーの版でも壊れうる）のため、`electron`、`@electron-forge/cli`・`plugin-vite`・`plugin-fuses`・`shared-types`、`@electron/fuses` の版を固定する。Forge 8.1.2 は main process を `main.cjs` に出し、`main` を `.vite/build/main.js`（公式の文書の頁の例）にすると `electron-forge package` が失敗する。`"type": "module"` のままでも `main.cjs` と `preload.cjs` を出し、`scripts/` のスクリプト（`import.meta.url` を使う）をそのまま動かせる。インストーラと正式な配布はしない（所有者が手元の PC でビルドして起動する）。Electron の本体は `npm install` では取らず、最初に `npm start` か `npm run package` を実行したときに取る
+- TA47: Electron Forge 8.1.2 が使う `@electron/rebuild` 4.2.1 は `node-gyp` `^12.2.0` を、`node-gyp` 12 系は `tar` `^7.5.4` を求め、入る `tar` 7.5.24（7 系の最新）に、`npm audit` が high の脆弱性の公表を 22 件示す（脆弱な範囲は 8.0.1 以下）。2026-12-30 の時点で、Electron Forge、`@electron/rebuild`、`node-gyp` 12 系に直った版が無い。`node-gyp` 13.2.0 は `tar` `^8.0.2` を求め、`npm audit` が 0 件になる。`@electron/rebuild` の求める範囲の外の版のため、依存の導入、lint、型検査、単体試験、ビルド、`npm run package` と、作った実行ファイルの起動で確かめた。`node-gyp` 13.2.0 の求める Node.js（`^22.22.2 || ^24.15.0 || >=26.0.0`）は、README の前提の Node.js 24（24.15 以上）を含む（`engines` の `>=24.15` が許す Node.js 25 は含まない）
 
 ## 2. 骨組みと書き方
 

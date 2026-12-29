@@ -49,5 +49,8 @@
     "typescript": "5.9.3",
     "vite": "8.4.0",
     "vitest": "4.1.12"
+  },
+  "overrides": {
+    "node-gyp": "13.2.0"
   }
 }
